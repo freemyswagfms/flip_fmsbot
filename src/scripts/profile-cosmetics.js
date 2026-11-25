@@ -7,10 +7,10 @@
  const fmt=n=>Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2});
  const types=['background','avatar_frame','showcase_skin','profile_effect','title'];
  const cosmeticNames={
-  'lucy-wired':'LUCY WIRED',
-  'hollis-void':'HOLLIS VOID',
-  'pantheress-air':'PANTHERESS AIR',
-  'opium-static':'OPIUM STATIC',
+  'lucy-wired':'FROST CIRCUIT',
+  'hollis-void':'MIDNIGHT FREQUENCY',
+  'pantheress-air':'CANDY CLOUD',
+  'opium-static':'OBSIDIAN STATIC',
   'red-signal':'RED SIGNAL',
   'acid-system':'ACID SYSTEM',
   'wired-grid':'WIRED GRID',
@@ -49,6 +49,42 @@
   showcase_skin:'ОФОРМЛЕНИЯ ВИТРИНЫ',profile_effect:'ЭФФЕКТЫ ПРОФИЛЯ',title:'ТИТУЛЫ ИГРОКА'
  };
  const kindTag={background:'BG',avatar_frame:'FRAME',showcase_skin:'SHOWCASE',profile_effect:'EFFECT',title:'TITLE'};
+ const categories={background:'Фоны',avatar_frame:'Рамки',showcase_skin:'Витрины',profile_effect:'Эффекты',title:'Титулы'};
+ const descriptions={
+ 'neon-ring':'Плавное свечение','liquid-chrome':'Бегущий металлический блик','pulse':'Расходящиеся волны','aurora-flow':'Переливающаяся волна',
+ 'void-ring':'Вращающийся световой контур','soft-blush':'Мягкие волны света','glitch-signal':'Цифровые разрывы контура','neon-pulse':'Двойной импульс неона',
+ 'lucy-wired':'Ледяные линии и холодный свет','hollis-void':'Ночной цифровой шум','pantheress-air':'Розово-лиловое облако','opium-static':'Тёмный графит и металл',
+ 'soft-particles':'Дрейфующие частицы','light-sweep':'Световой проход','dust-haze':'Дымчатое сияние','screen-static':'Движущиеся линии','tiny-sparks':'Мерцающие искры','dream-glow':'Пульсация облаков'
+ };
+ const shopFilters={category:'all',ownership:'all',query:''};
+ function applyFilters(root){
+  if(!root)return;
+  const query=shopFilters.query.trim().toLocaleLowerCase('ru');
+  let total=0;
+  for(const group of root.querySelectorAll('[data-cosmetic-group]')){
+   let count=0;
+   const category=group.dataset.cosmeticGroup;
+   for(const item of group.querySelectorAll('[data-cosmetic-item]')){
+    const show=(shopFilters.category==='all'||shopFilters.category===category)&&
+      (shopFilters.ownership==='all'||(shopFilters.ownership==='owned'?item.dataset.owned==='true':item.dataset.owned==='false'))&&
+      (!query||item.dataset.search.includes(query));
+    item.hidden=!show;if(show)count++;
+   }
+   group.hidden=(shopFilters.category!=='all'&&shopFilters.category!==category)||
+      (!count&&!(category==='avatar_frame'&&shopFilters.category==='avatar_frame'&&!query));
+   total+=count;
+  }
+  root.querySelectorAll('[data-cosmetic-category-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cosmeticCategoryFilter===shopFilters.category)));
+  root.querySelectorAll('[data-cosmetic-ownership-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cosmeticOwnershipFilter===shopFilters.ownership)));
+  const count=root.querySelector('[data-cosmetic-count]');if(count)count.textContent=total+' / '+root.querySelectorAll('[data-cosmetic-item]').length;
+  const empty=root.querySelector('[data-cosmetic-empty]');if(empty)empty.hidden=total!==0;
+ }
+ function filter(root,key,value){
+  if(key==='category'&&['all',...types].includes(value))shopFilters.category=value;
+  if(key==='ownership'&&['all','owned','available'].includes(value))shopFilters.ownership=value;
+  if(key==='query')shopFilters.query=String(value||'').slice(0,80);
+  applyFilters(root);
+ }
  const frameColors=[
   ['green','Зелёный'],['pink','Розовый'],['red','Красный'],
   ['orange','Оранжевый'],['blue','Синий'],['white','Белый'],
@@ -162,7 +198,7 @@
     '<img src="'+esc(rawAvatar)+'" alt="" decoding="async" referrerpolicy="no-referrer">':'F';
   const groups=types.map(type=>{
    const list=items.filter(item=>item.kind===type);
-   return '<section class="flip-cosmetic-category"><div class="flip-cosmetic-category-head">'+
+   return '<section class="flip-cosmetic-category" data-cosmetic-group="'+type+'"><div class="flip-cosmetic-category-head">'+
     '<h4>'+kinds[type]+'</h4>'+
  (equipped[type]?'<button type="button" class="flip-cosmetic-reset" data-cosmetic-reset-kind="'+type+'">СБРОСИТЬ ✕</button>':'<span>'+list.length+' '+(list.length===1?'ПРЕДМЕТ':list.length>=2&&list.length<=4?'ПРЕДМЕТА':'ПРЕДМЕТОВ')+'</span>')+'</div>'+
     (type==='avatar_frame'?frameColorPicker(profile):'')+
@@ -170,16 +206,19 @@
       const selected=previewId===item.id,has=owned.has(item.id);
       const active=equipped[type]===item.id;
       const frameSample=type==='avatar_frame';
-      return '<article class="flip-cosmetic-item '+(selected?'is-previewing ':'')+
+      const name=cosmeticNames[item.id]||item.name;
+      const desc=descriptions[item.id]||categories[type];
+      return '<article data-cosmetic-item data-owned="'+has+'" data-search="'+esc((name+' '+desc+' '+kinds[type]).toLocaleLowerCase('ru'))+'" class="flip-cosmetic-item '+(selected?'is-previewing ':'')+
        (active?'is-equipped':'')+'"><button type="button" class="flip-cosmetic-preview-btn" '+
-        'data-cosmetic-preview="'+esc(item.id)+'" aria-label="Примерить '+esc(item.name)+'">'+
+        'data-cosmetic-preview="'+esc(item.id)+'" aria-label="Примерить '+esc(name)+'">'+
         '<span class="flip-cosmetic-sample flip-sample-'+esc(item.id)+
         (frameSample?' flip-frame-'+esc(item.id)+' flip-color-'+frameColor:type==='profile_effect'?' flip-effect-'+esc(item.id):'')+'">'+
         (frameSample?
           '<span class="flip-identity-avatar flip-cosmetic-sample-avatar"><span class="flip-cosmetic-preview-avatar">'+photo+'</span></span>':
-          '<span class="flip-cosmetic-sample-mark">F<span>.</span></span>')+'</span>'+
-        '<span class="flip-cosmetic-name">'+esc(item.name)+'</span>'+
-        '<small>'+esc(kindTag[type])+'</small></button>'+
+          (type==='showcase_skin'?'<span class="flip-cosmetic-showcase-example"><i></i><i></i><i></i></span>':type==='title'?'<span class="flip-cosmetic-title-example">'+esc(name)+'</span>':'<span class="flip-cosmetic-sample-mark">F<span>.</span></span>'))+'</span>'+
+        '<span class="flip-cosmetic-name">'+esc(name)+'</span>'+
+        '<small class="flip-cosmetic-description">'+esc(desc)+'</small>'+
+        (frameSample?'<span class="flip-cosmetic-motion-label">АНИМАЦИЯ · ПРИМЕРИТЬ</span>':'<span class="flip-cosmetic-motion-label">ПРИМЕРИТЬ</span>')+'</button>'+
         (active?'<span class="flip-cosmetic-owned is-equipped">ПРИМЕНЕНО ✓</span>':
         has?'<button type="button" class="flip-cosmetic-equip" data-cosmetic-equip="'+
           esc(item.id)+'" '+(busy?'disabled':'')+'>ПРИМЕНИТЬ ↗</button>':
@@ -202,15 +241,26 @@
   }).join('');
   return '<div class="flip-cosmetic-store">'+
    '<section class="flip-cosmetic-hero '+esc(classes(profile,trial))+'">'+
-    '<div class="flip-cosmetic-hero-head"><span>FLIP / IDENTITY</span>'+
-    '<span>COLLECT YOUR LOOK</span></div>'+
+    '<div class="flip-cosmetic-hero-head"><span>FLIP / STYLE LAB</span><span>ЖИВОЕ ПРЕВЬЮ</span></div>'+
     '<div class="flip-cosmetic-hero-preview"><span class="flip-identity-avatar flip-cosmetic-preview-shell"><span class="flip-cosmetic-preview-avatar">'+photo+'</span></span>'+
     '<div><small>ПРИМЕРКА НА ПРОФИЛЕ</small><strong>'+esc(displayName)+'</strong>'+
-    '<span>'+esc(title||trial?.name||'ТВОЙ СТИЛЬ')+'</span></div></div>'+
+    '<span>'+esc((trial?(cosmeticNames[trial.id]||trial.name):title)||'ТВОЙ СТИЛЬ')+'</span></div></div>'+
     '<div class="flip-cosmetic-mini-showcase">'+thumbs+'</div>'+
     '<div class="flip-cosmetic-hero-bottom"><span>'+items.length+' ПРЕДМЕТОВ · 5 КАТЕГОРИЙ</span>'+
     (trial?'<button type="button" data-cosmetic-clear-preview>СБРОСИТЬ ПРИМЕРКУ ✕</button>':'')+
-    '</div></section>'+
+    '</div>'+
+    (trial?'<div class="flip-cosmetic-trial-action"><span>'+esc(descriptions[trial.id]||categories[trial.kind])+'</span>'+
+      (equipped[trial.kind]===trial.id?'<strong>ПРИМЕНЕНО</strong>':
+       owned.has(trial.id)?'<button type="button" data-cosmetic-equip="'+esc(trial.id)+'" '+(busy?'disabled':'')+'>ПРИМЕНИТЬ</button>':
+       '<button type="button" data-cosmetic-buy="'+esc(trial.id)+'" '+(!online||busy?'disabled':'')+'>КУПИТЬ · '+fmt(trial.price)+' F</button>')+'</div>':'')+
+    '</section>'+
+    '<section class="flip-cosmetic-browser" aria-label="Каталог косметики">'+
+      '<div class="flip-cosmetic-browser-head"><div><small>ТВОЯ КОЛЛЕКЦИЯ СТИЛЕЙ</small><h3>НАЙДИ СВОЙ СТИЛЬ<span>.</span></h3></div><b>'+owned.size+' / '+items.length+'</b></div>'+
+      '<label class="flip-cosmetic-search"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input type="search" data-cosmetic-search placeholder="Название или стиль..." aria-label="Поиск косметики" maxlength="80" value="'+esc(shopFilters.query)+'"></label>'+
+      '<div class="flip-cosmetic-nav" aria-label="Категории">'+['all',...types].map(t=>'<button type="button" data-cosmetic-category-filter="'+t+'" aria-pressed="'+String(shopFilters.category===t)+'"><span>'+esc(t==='all'?'Все':categories[t])+'</span><small>'+ (t==='all'?items.length:items.filter(i=>i.kind===t).length)+'</small></button>').join('')+'</div>'+
+      '<div class="flip-cosmetic-filters"><div>'+[['all','Все'],['owned','Мои'],['available','Не куплено']].map(([k,v])=>'<button type="button" data-cosmetic-ownership-filter="'+k+'" aria-pressed="'+String(shopFilters.ownership===k)+'">'+v+'</button>').join('')+'</div><span data-cosmetic-count>'+items.length+' / '+items.length+'</span></div>'+
+    '</section>'+
+    '<div class="flip-cosmetic-empty" data-cosmetic-empty hidden>Ничего не найдено. Измени поиск или фильтры.</div>'+
     '<section class="flip-cosmetic-slot-panel"><div class="flip-cosmetic-slot-icon">▦</div>'+
     '<div class="flip-cosmetic-slot-copy"><strong>РАСШИРЬ ВИТРИНУ</strong>'+
     '<small>'+Math.max(3,Number(shop?.slot_count)||3)+' / 6 МЕСТ ОТКРЫТО</small></div>'+
@@ -220,5 +270,5 @@
     groups+'</div>';
  }
  window.FLIPProfileCosmetics={identity,profileSettings,featuredBadges,shop,
-  safe,classes,cosmeticNames,frameColors,safeColor};
+  safe,classes,cosmeticNames,frameColors,safeColor,filter,applyFilters};
 })();

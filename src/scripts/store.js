@@ -148,12 +148,12 @@
   const unlimited=live&&(shop?.unlimited===true||state?.unlimitedPacks===true);
   const remaining=Math.max(0,max-used);
   const context={online:live,demo,balance:Number(state?.balance||0),busy,unlimited,remaining};
-  return '<div class="panel flip-shop">'+
+  return '<div class="panel flip-shop flip-shop-tab-'+esc(tab)+'">'+
     
     '<div class="flip-shop-heading"><h2>МАГАЗИН<span>.</span></h2>'+
-     '<p>ТВОЯ СЛЕДУЮЩАЯ<br>РЕДКАЯ НАХОДКА.</p></div>'+
+     '<p>'+(tab==='cosmetics'?'СОЗДАЙ СВОЙ<br>СТИЛЬ.':tab==='history'?'ТВОИ<br>ПОКУПКИ.':'ТВОЯ СЛЕДУЮЩАЯ<br>РЕДКАЯ НАХОДКА.')+'</p></div>'+
     '<div class="flip-shop-topbar"><span><i>F</i> '+fmt(state?.balance)+' НА БАЛАНСЕ</span>'+
-     '<span>'+(unlimited?'∞ БЕЗ ЛИМИТА':
+     '<span>'+(tab==='cosmetics'?'STYLE LAB':tab==='history'?'ИСТОРИЯ':unlimited?'∞ БЕЗ ЛИМИТА':
        live?'ОСТАЛОСЬ '+fmt(remaining)+' / '+fmt(max):
        'ЛОКАЛЬНОЕ ДЕМО')+'</span></div>'+
     '<div class="flip-shop-tabs"><button type="button" data-shop-tab="packs" '+

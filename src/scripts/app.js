@@ -499,6 +499,10 @@ function adminPage(){return live()&&bridge?.isAdmin?
   '<div class="panel flip-admin-page"><button class="link" data-action="profile">← НАЗАД В ПРОФИЛЬ</button><span class="eyebrow">FLIP / PRIVATE ACCESS</span><h2>CONTROL CENTER<span style="color:var(--lime)">.</span></h2><p class="desc">Поиск игроков и карточек, выдача карт, XP и F с журналом начислений.</p><div id="flip-admin-root"></div></div>':
   '<div class="panel"><h2>ДОСТУП ЗАКРЫТ</h2></div>';}
 // Same-page refreshes must not reset the user's reading position.
+document.addEventListener('input',e=>{
+ const input=e.target.closest?.('[data-cosmetic-search]');
+ if(input)window.FLIPProfileCosmetics?.filter(input.closest('.flip-cosmetic-store'),'query',input.value);
+});
 const scrollMemo=new Map();
 const scrollKey=view=>view==='collectionArtist'?view+':'+(collectionArtistId||''):
  view==='collectionRelease'?view+':'+(collectionArtistId||'')+':'+(collectionReleaseId||''):view;
@@ -520,6 +524,7 @@ const render=(view=current,{returnTo=false,resetScroll=false}={})=>{
  $('#balance').textContent=money(state.balance);
  updateTimer();
  window.FLIPIcons?.render(screen);
+ if(view==='store')window.FLIPProfileCosmetics?.applyFilters?.(screen.querySelector('.flip-cosmetic-store'));
  if(view==='admin'&&bridge?.isAdmin)window.FLIPAdmin?.mount($('#flip-admin-root'));
  if(view==='trades')window.FLIPTrades?.mount($('#flip-trades-root'));
  if(view==='leaderboard')window.FLIPLeaderboard?.mount($('#flip-leaderboard-root'));
@@ -994,8 +999,12 @@ document.addEventListener('click',e=>{
        changeProfileDesign('color',color);
      return;
    }
+   const category=e.target.closest('[data-cosmetic-category-filter]');
+   if(category){window.FLIPProfileCosmetics?.filter(category.closest('.flip-cosmetic-store'),'category',category.dataset.cosmeticCategoryFilter);return;}
+   const ownership=e.target.closest('[data-cosmetic-ownership-filter]');
+   if(ownership){window.FLIPProfileCosmetics?.filter(ownership.closest('.flip-cosmetic-store'),'ownership',ownership.dataset.cosmeticOwnershipFilter);return;}
    const preview=e.target.closest('[data-cosmetic-preview]');
-   if(preview){cosmeticPreview=preview.dataset.cosmeticPreview;render('store');return;}
+   if(preview){cosmeticPreview=preview.dataset.cosmeticPreview;render('store');document.querySelector('.flip-cosmetic-hero')?.scrollIntoView({block:'start',behavior:'auto'});return;}
    if(e.target.closest('[data-cosmetic-clear-preview]')){
      cosmeticPreview=null;render('store');return;
    }
