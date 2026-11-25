@@ -5,8 +5,30 @@
  'use strict';
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=n=>Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2});
- const types=['background','avatar_frame','showcase_skin','title'];
+ const types=['background','avatar_frame','showcase_skin','profile_effect','title'];
  const cosmeticNames={
+  'lucy-wired':'LUCY WIRED',
+  'hollis-void':'HOLLIS VOID',
+  'pantheress-air':'PANTHERESS AIR',
+  'opium-static':'OPIUM STATIC',
+  'red-signal':'RED SIGNAL',
+  'acid-system':'ACID SYSTEM',
+  'wired-grid':'WIRED GRID',
+  'night-void':'NIGHT VOID',
+  'pastel-gallery':'PASTEL GALLERY',
+  'scarlet-display':'SCARLET DISPLAY',
+  'acid-display':'ACID DISPLAY',
+  'glass-bloom':'GLASS BLOOM',
+  'void-ring':'VOID RING',
+  'soft-blush':'SOFT BLUSH',
+  'glitch-signal':'GLITCH SIGNAL',
+  'neon-pulse':'NEON PULSE',
+  'soft-particles':'SOFT PARTICLES',
+  'light-sweep':'LIGHT SWEEP',
+  'dust-haze':'DUST HAZE',
+  'screen-static':'SCREEN STATIC',
+  'tiny-sparks':'TINY SPARKS',
+  'dream-glow':'DREAM GLOW',
   'acid-signal':'ACID SIGNAL','midnight-grid':'MIDNIGHT GRID','redline':'REDLINE',
   'lunar-haze':'LUNAR HAZE','prism-shift':'PRISM SHIFT',
   'neon-ring':'NEON RING','liquid-chrome':'LIQUID CHROME','pulse':'PULSE',
@@ -16,16 +38,17 @@
   'archive-hunter':'ARCHIVE HUNTER','no-skips':'NO SKIPS','day-one':'DAY ONE'
  };
  const allowedKinds={
-  background:new Set(['acid-signal','midnight-grid','redline','pastel-dream','lunar-haze','prism-shift']),
-  avatar_frame:new Set(['neon-ring','liquid-chrome','pulse','aurora-flow']),
-  showcase_skin:new Set(['glass-cabinet','black-chrome','red-velvet','blush-gallery','midnight-vault','prism-chamber']),
+  background:new Set(['acid-signal','midnight-grid','redline','pastel-dream','lunar-haze','prism-shift','lucy-wired','hollis-void','pantheress-air','opium-static','red-signal','acid-system']),
+  avatar_frame:new Set(['neon-ring','liquid-chrome','pulse','aurora-flow','void-ring','soft-blush','glitch-signal','neon-pulse']),
+  showcase_skin:new Set(['glass-cabinet','black-chrome','red-velvet','blush-gallery','midnight-vault','prism-chamber','wired-grid','night-void','pastel-gallery','scarlet-display','acid-display','glass-bloom']),
+  profile_effect:new Set(['soft-particles','light-sweep','dust-haze','screen-static','tiny-sparks','dream-glow']),
   title:new Set(['archive-hunter','no-skips','day-one'])
  };
  const kinds={
   background:'ФОНЫ ПРОФИЛЯ',avatar_frame:'РАМКИ АВАТАРА',
-  showcase_skin:'ОФОРМЛЕНИЯ ВИТРИНЫ',title:'ТИТУЛЫ ИГРОКА'
+  showcase_skin:'ОФОРМЛЕНИЯ ВИТРИНЫ',profile_effect:'ЭФФЕКТЫ ПРОФИЛЯ',title:'ТИТУЛЫ ИГРОКА'
  };
- const kindTag={background:'BG',avatar_frame:'FRAME',showcase_skin:'SHOWCASE',title:'TITLE'};
+ const kindTag={background:'BG',avatar_frame:'FRAME',showcase_skin:'SHOWCASE',profile_effect:'EFFECT',title:'TITLE'};
  const frameColors=[
   ['green','Зелёный'],['pink','Розовый'],['red','Красный'],
   ['orange','Оранжевый'],['blue','Синий'],['white','Белый'],
@@ -51,6 +74,7 @@
    o.background?'flip-bg-'+safe('background',o.background):'flip-bg-default',
    o.avatar_frame?'flip-frame-'+safe('avatar_frame',o.avatar_frame):'flip-frame-default',
    o.showcase_skin?'flip-scene-'+safe('showcase_skin',o.showcase_skin):'flip-scene-default',
+   o.profile_effect&&safe('profile_effect',o.profile_effect)?'flip-effect-'+o.profile_effect:'flip-effect-default',
    'flip-color-'+safeColor(o.frame_color)].join(' ');
  };
  function identity({profile,name,handle,avatar,level,xp=0,xpToNext=null,publicMode=false,tradePublicId=null,override=null}){
@@ -89,8 +113,17 @@
  }
  function profileSettings(profile,artists,{online=false}={}){
   if(!online)return '';
-  const all=Array.isArray(artists)?artists.filter(a=>a.active!==false).slice(0,150):[];
   const favorite=profile?.favorite_artist?.id||'';
+  const unique=new Map();
+  for(const a of Array.isArray(artists)?artists:[]){
+   if(!a||a.active===false||!a.id||typeof a.name!=='string')continue;
+   const key=a.name.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+   if(!key)continue;
+   const previous=unique.get(key);
+   if(!previous||a.id===favorite||(previous.id!==favorite&&String(a.id).localeCompare(String(previous.id))<0))
+     unique.set(key,a);
+  }
+  const all=[...unique.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'})).slice(0,150);
   const badges=Array.isArray(profile?.badges)?profile.badges:[];
   const pinned=profile?.pinned_badges||[];
   const select=(slot)=>{
@@ -141,7 +174,7 @@
        (active?'is-equipped':'')+'"><button type="button" class="flip-cosmetic-preview-btn" '+
         'data-cosmetic-preview="'+esc(item.id)+'" aria-label="Примерить '+esc(item.name)+'">'+
         '<span class="flip-cosmetic-sample flip-sample-'+esc(item.id)+
-        (frameSample?' flip-frame-'+esc(item.id)+' flip-color-'+frameColor:'')+'">'+
+        (frameSample?' flip-frame-'+esc(item.id)+' flip-color-'+frameColor:type==='profile_effect'?' flip-effect-'+esc(item.id):'')+'">'+
         (frameSample?
           '<span class="flip-identity-avatar flip-cosmetic-sample-avatar"><span class="flip-cosmetic-preview-avatar">'+photo+'</span></span>':
           '<span class="flip-cosmetic-sample-mark">F<span>.</span></span>')+'</span>'+
@@ -175,7 +208,7 @@
     '<div><small>ПРИМЕРКА НА ПРОФИЛЕ</small><strong>'+esc(displayName)+'</strong>'+
     '<span>'+esc(title||trial?.name||'ТВОЙ СТИЛЬ')+'</span></div></div>'+
     '<div class="flip-cosmetic-mini-showcase">'+thumbs+'</div>'+
-    '<div class="flip-cosmetic-hero-bottom"><span>'+items.length+' ПРЕДМЕТОВ · 4 КАТЕГОРИИ</span>'+
+    '<div class="flip-cosmetic-hero-bottom"><span>'+items.length+' ПРЕДМЕТОВ · 5 КАТЕГОРИЙ</span>'+
     (trial?'<button type="button" data-cosmetic-clear-preview>СБРОСИТЬ ПРИМЕРКУ ✕</button>':'')+
     '</div></section>'+
     '<section class="flip-cosmetic-slot-panel"><div class="flip-cosmetic-slot-icon">▦</div>'+

@@ -44,7 +44,7 @@
   };
  }
  function safeBusy(){
-  if(document.visibilityState==='hidden')return true;
+  if(document.visibilityState==='hidden'||window.FLIPAdminReward?.isOpen?.())return true;
   if(window.FLIPReveal?.isOpen?.()||window.FLIPPackReveal?.isOpen?.())return true;
   if(document.getElementById('overlay')?.classList.contains('show'))return true;
   if(document.querySelector('.flip-card-viewer.is-active, .flip-card-viewer.show'))return true;

@@ -4,10 +4,10 @@
  const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39'}[c]));
  const raw=window.Telegram?.WebApp?.initData||'';
  const uuid=/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
- const backgrounds=new Set(['acid-signal','midnight-grid','redline','pastel-dream','lunar-haze','prism-shift']);
+ const backgrounds=new Set(['acid-signal','midnight-grid','redline','pastel-dream','lunar-haze','prism-shift','lucy-wired','hollis-void','pantheress-air','opium-static','red-signal','acid-system']);
  const showcases=new Set(['glass-cabinet','black-chrome','red-velvet','blush-gallery','midnight-vault','prism-chamber']);
  const colors=new Set(['green','pink','red','orange','blue','white','violet','cyan','rgb','glitch']);
- const frames=new Set(['neon-ring','liquid-chrome','pulse','aurora-flow']);
+ const frames=new Set(['neon-ring','liquid-chrome','pulse','aurora-flow','void-ring','soft-blush','glitch-signal','neon-pulse']);
  const fmt=n=>Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2});
  let root=null,serial=0,searchTimer=null,query='';
  const photoCache=new Map();

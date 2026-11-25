@@ -15,7 +15,7 @@ test('Trade sender gets an accelerated signed hub check while app stays visible'
  assert.match(region,/refreshHub\(\{rerender:true\}\)/);
  assert.match(app,/},45000\)/,'ordinary 45-second hub is retained');
  assert.match(app,/FLIPDelivery\?\.enqueue\(data\?\.card_deliveries/);
- assert.match(app,/if\(hasNewCards&&bridge\?\.refreshInventory\)/);
+ assert.match(app,/if\(\(hasNewCards\|\|hasNewRewards\)&&bridge\?\.refreshInventory\)/);
  assert.match(trades,/hasPendingOutgoing\(\)/);
  assert.doesNotMatch(trades,/setInterval\(/);
  assert.doesNotMatch(app,/supabase\.channel|new EventSource|new WebSocket/);
@@ -88,7 +88,7 @@ test('Release version and Telegram WebView cache query refer to hotfix assets',(
  assert.ok(pkg.version.localeCompare('0.9.7.1',undefined,{numeric:true})>=0);
  assert.ok(html.includes('src/scripts/app.js?v='+pkg.version));
  for(const asset of ['src/scripts/trades.js','src/scripts/delivery-reveal.js',
-   'src/styles/delivery-reveal.css'])assert.ok(html.includes(asset+'?v='+(asset==='src/scripts/trades.js'?pkg.version:'0.9.8.3')),asset);
+   'src/styles/delivery-reveal.css'])assert.ok(html.includes(asset+'?v='+(['src/scripts/trades.js','src/scripts/delivery-reveal.js'].includes(asset)?pkg.version:'0.9.8.3')),asset);
  assert.ok(html.includes('● FLIP · TELEGRAM GAME'));
  assert.ok(read('api/flip.js').includes("version:'"+pkg.version+"'"));
 });

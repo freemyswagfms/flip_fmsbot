@@ -205,7 +205,7 @@ test('Fresh gifts can reconcile inventory without restarting or touching other a
    assert.deepEqual(calls,[{name:'flip_snapshot',payload:{p_telegram_id:4567}}]);
  });
  const app=read('src/scripts/app.js'),server=read('src/scripts/server.js');
- assert.match(app,/if\(hasNewCards&&bridge\?\.refreshInventory\)/);
+ assert.match(app,/if\(\(hasNewCards\|\|hasNewRewards\)&&bridge\?\.refreshInventory\)/);
  assert.match(app,/bridge\.refreshInventory\(\)\.then\(snapshot=>/);
  assert.match(server,/bridge\.refreshInventory=async\(\)=>/);
  assert.match(server,/\?inventory=1/);

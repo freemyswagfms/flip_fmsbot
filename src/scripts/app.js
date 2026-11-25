@@ -442,7 +442,11 @@ async function refreshHub({rerender=false}={}){
      onAcknowledge:ids=>bridge.ackCardDeliveries(ids),
      onRefresh:()=>refreshHub({rerender:true})
    });
-   if(hasNewCards&&bridge?.refreshInventory){
+   const hasNewRewards=window.FLIPAdminReward?.enqueue(data?.notifications,{
+     onAcknowledge:id=>bridge.markEventsRead(id),
+     onRefresh:()=>updateInbox()
+   });
+   if((hasNewCards||hasNewRewards)&&bridge?.refreshInventory){
      // One fetch per fresh receipt batch, not a new polling interval.
      // Keep collection copies current even if the gift arrived mid-session.
      bridge.refreshInventory().then(snapshot=>{
@@ -1004,7 +1008,7 @@ document.addEventListener('click',e=>{
    const reset=e.target.closest('[data-cosmetic-reset-kind]');
    if(reset){
      const kind=reset.dataset.cosmeticResetKind;
-     if(['background','avatar_frame','showcase_skin','title'].includes(kind))
+     if(['background','avatar_frame','showcase_skin','profile_effect','title'].includes(kind))
        changeProfileDesign('equip',kind,null);
      return;
    }

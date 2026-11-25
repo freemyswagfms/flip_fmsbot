@@ -114,7 +114,7 @@ export async function handleRequest(request,env=undefined){
   if (!['GET','POST'].includes(request.method)) return json({error:'METHOD_NOT_ALLOWED'},405);
   const configured=!!(process.env.TELEGRAM_BOT_TOKEN&&process.env.SUPABASE_URL&&process.env.SUPABASE_SECRET_KEY);
   if(request.method==='GET' && u.searchParams.get('health')==='1')
-    return json({service:'FLIP',version:'0.9.14',configured});
+    return json({service:'FLIP',version:'0.9.15',configured});
   if(!configured)return json({error:'SERVER_NOT_CONFIGURED'},503);
   try{
     const raw=request.headers.get('x-telegram-init-data');
@@ -259,7 +259,7 @@ export async function handleRequest(request,env=undefined){
         p_request_id:body.requestId,p_action:body.kind,p_item_id:body.itemId},db));
     }
     if(body.action==='profile_equip'){
-      if(!['background','avatar_frame','showcase_skin','title'].includes(body.kind)||
+      if(!['background','avatar_frame','showcase_skin','profile_effect','title'].includes(body.kind)||
         !(body.itemId===null||(typeof body.itemId==='string'&&
            /^[a-z][a-z0-9-]{1,39}$/.test(body.itemId)))||
         Object.keys(body).some(key=>!['action','requestId','kind','itemId'].includes(key)))

@@ -12,6 +12,7 @@
    minute:'2-digit',timeZone:'Europe/Moscow'});
  };
  const types={
+  admin_reward:{icon:'✦',title:'Награда от администрации',route:'profile'},
   trade_offer:{icon:'↔',title:'Новое предложение обмена',route:'trades'},
   trade_counteroffer:{icon:'⇄',title:'Встречное предложение обмена',route:'trades'},
   trade_accepted:{icon:'✓',title:'Обмен успешно завершён',route:'trades'},
@@ -42,6 +43,8 @@
      const c=cardOf(d.card_id);
      return (c?(c.artist||'')+' · '+(c.title||'Карточка'):'Карточка')+' · '+partner;
    }
+  if(e?.kind==='admin_reward')return '+'+fmt(d.amount)+(d.kind==='xp'?' XP':' F')+
+    (Number(d.level_after)>Number(d.level_before)?' · LVL '+fmt(d.level_after):'');
   if(e?.kind==='achievement_claim')return 'Этап '+(Number(d.stage)||1)+
     ' · +'+fmt(d.reward_f)+' F';
   if(e?.kind==='drop'){
@@ -59,6 +62,7 @@
   const value=String(kind||'');
   if(value.startsWith('trade_')||value.startsWith('currency_'))return 'trade';
   if(value.startsWith('gift_'))return 'gift';
+  if(value==='admin_reward')return 'achievement';
   if(value.startsWith('achievement_'))return 'achievement';
   if(value==='drop'||value==='pack')return 'collection';
   return 'general';
