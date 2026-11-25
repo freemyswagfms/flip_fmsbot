@@ -23,7 +23,7 @@ test('All paid frame styles and free tints preserve the separate photo mask',()=
  assert.match(css,/mask-composite:exclude/);
  assert.match(css,/\.flip-leader-frame-pulse \.flip-leader-avatar::after/);
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
- assert.match(js,/const frames=new Set\(\['neon-ring','liquid-chrome','pulse','aurora-flow'\]\)/);
+ assert.match(js,/const frames=new Set\(\['neon-ring','liquid-chrome','pulse','aurora-flow','void-ring','soft-blush','glitch-signal','neon-pulse'\]\)/);
  assert.match(js,/flip-leader-frame-'\+frame/);
  assert.match(js,/element\.querySelector\('\.flip-leader-avatar-inner'\)/);
 });
