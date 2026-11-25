@@ -19,6 +19,7 @@
     note:'Загружено из пользовательского набора; статус релиза уточним позже'}
  ]}];
  const cards=new Map();
+ let serverCatalog=false;
  const validSlug=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9-]{1,64}$/.test(value);
  const safeArtworkUrl=value=>{
    if(typeof value!=='string'||value.length>700)return '';
@@ -74,10 +75,34 @@
    }
    // Replace current catalog only once it is fully validated.
    if(!list.some(a=>a.releases.length))return false;
+   serverCatalog=true;
    artists.splice(0,artists.length,...list);
    cards.clear();for(const [id,detail] of next)cards.set(id,detail);
    return true;
  }
- window.FLIPCatalog={artists,rarities,rarityStyles,rarityLabels,getCard,getRandomCard,
+ // Group presentation only: never rewrite a card's artistId or releaseId.
+ const artistKey=name=>String(name||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+ function artistGroups(){
+  const groups=new Map();
+  for(const a of artists){
+   const key=artistKey(a.name)||a.id;
+   let g=groups.get(key);
+   if(!g){g={key,id:a.id,name:a.name,artists:[],releases:[]};groups.set(key,g);}
+   g.artists.push(a);
+   for(const release of a.releases)g.releases.push({artist:a,release});
+  }
+  for(const g of groups.values()){
+   g.artists.sort((a,b)=>a.id.localeCompare(b.id,'en'));
+   const primary=g.artists.find(a=>a.active!==false)||g.artists[0];
+   g.id=primary.id;g.name=primary.name;
+  }
+  return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}));
+ }
+ function availableCard(artist,release,rarity){
+  if(artist.active===false||release.active===false)return null;
+  const c=makeCard(artist,release,rarity);
+  return c&&c.active!==false&&(!serverCatalog||cards.has(c.id))?c:null;
+ }
+ window.FLIPCatalog={artists,rarities,rarityStyles,rarityLabels,getCard,getRandomCard,artistGroups,availableCard,
    importServerCatalog,version:'0.9.0'};
 })();

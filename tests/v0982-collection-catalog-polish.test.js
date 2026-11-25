@@ -41,7 +41,7 @@ test('Artist, release and discovery pages preserve stats, locked copies and navi
  const {FLIPCatalog,FLIPCollection}=runtime();
  const owned=state(FLIPCatalog);
  const artist=FLIPCollection.artist(owned,'carti');
- assert.match(artist,/ОТКРЫТЫЕ РЕЛИЗЫ/);
+ assert.match(artist,/ВСЕ РЕЛИЗЫ/);
  assert.match(artist,/col-stats-line/);
  assert.match(artist,/data-collection-back="collection"/);
  assert.match(artist,/data-collection-search/);
@@ -108,8 +108,9 @@ test('Final roulette information and action are spaced without changing animatio
 test('v0.9.8.2 asset cache revision is confined to changed public files',()=>{
  const html=source('index.html'),pkg=JSON.parse(source('package.json'));
  assert.ok(pkg.version.localeCompare('0.9.8.2',undefined,{numeric:true})>=0);
- assert.ok(html.includes('src/scripts/catalog.js?v=0.9.13.9'));
- for(const file of ['src/scripts/collection.js','src/scripts/card-viewer.js',
+ assert.ok(html.includes('src/scripts/catalog.js?v=0.9.16'));
+ assert.ok(html.includes('src/scripts/collection.js?v=0.9.16'));
+ for(const file of ['src/scripts/card-viewer.js',
   'src/styles/card-viewer.css']){
   assert.ok(html.includes(file+'?v=0.9.8.2'),file);
  }
@@ -117,6 +118,6 @@ test('v0.9.8.2 asset cache revision is confined to changed public files',()=>{
  assert.ok(html.includes('src/scripts/app.js?v='+pkg.version));
  assert.ok(html.includes('src/styles/collection.css?v=0.9.8.3'));
  assert.ok(html.includes('src/scripts/admin.js?v=0.9.6.4'));
- assert.ok(html.includes('src/scripts/store.js?v=0.9.15.1'));
+ assert.ok(html.includes('src/scripts/store.js?v=0.9.16'));
  assert.ok(source('api/flip.js').includes("version:'"+pkg.version+"'"));
 });

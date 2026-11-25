@@ -46,5 +46,5 @@ test('Frame previews use visible distinct animations and preserve photo masking 
  assert.match(css,/flip-leader-frame-soft-blush/);assert.match(css,/flip-leader-frame-void-ring/);
  assert.match(read('src/scripts/app.js'),/data-cosmetic-category-filter/);
  assert.match(read('src/scripts/app.js'),/data-cosmetic-search/);
- assert.match(read('index.html'),/shop-v09151.css\?v=0.9.15.1/);
+ assert.match(read('index.html'),/shop-v09151.css\?v=0.9.16/);
 });

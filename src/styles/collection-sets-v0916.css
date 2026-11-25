@@ -1,0 +1,35 @@
+/* FLIP 0.9.16 — collection sets, grouped artist presentation. */
+.col-sets-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;margin:8px 0 13px;border:1px solid #3d5540;border-radius:12px;background:#17241b;color:#b2c8af;font:750 10px 'Space Grotesk',sans-serif}
+.col-sets-summary b{color:#baff67;text-align:right}
+.col-set-artist .col-artist-copy{gap:7px}
+.col-set-artist .col-artist-art{flex-basis:90px}
+.col-artist-set-track,.col-set-progress,.col-set-rarity>div{display:block;overflow:hidden;background:#0c150f;border:1px solid #40553c;border-radius:20px;height:7px;width:100%}
+.col-artist-set-track i,.col-set-progress i,.col-set-rarity>div i{height:100%;display:block;border-radius:20px;background:var(--set-color,#baff67)}
+.col-artist-set-meta{display:flex;align-items:center;justify-content:space-between;font:750 9px 'Space Grotesk',sans-serif;color:#aec3ae}
+.col-artist-set-meta b{color:#baff67}
+.col-set-unopened{margin:12px 0;border:1px solid #3b503f;border-radius:14px;background:#151e18;padding:12px}
+.col-set-unopened summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;font:800 10px 'Space Grotesk',sans-serif;color:#c4d9c0;list-style:none}
+.col-set-unopened summary::-webkit-details-marker{display:none}
+.col-set-unopened summary b{color:#baff67}
+.col-set-unopened .col-artist-list{margin-top:12px}
+.col-set-panel{padding:17px 15px;display:grid;gap:15px;margin:15px 0 22px;border:1px solid #62834c;border-radius:20px;background:radial-gradient(ellipse at 90% 0%,#baff6719,transparent 58%),linear-gradient(150deg,#1e3022,#101a14);min-width:0}
+.col-set-top,.col-set-footer,.col-set-value{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.col-set-top span,.col-set-footer span{font:800 9px 'Space Grotesk',sans-serif;letter-spacing:1px;color:#aec5a9}
+.col-set-top b{font:900 12px 'Space Grotesk',sans-serif;color:#baff67;border:1px solid #62834c;background:#2b4024;border-radius:8px;padding:6px 9px}
+.col-set-panel h3{font:900 19px/1 'Space Grotesk',sans-serif;margin:0;color:#f0f8ed}
+.col-set-value strong{font:900 35px/1 'Space Grotesk',sans-serif;color:#baff67;letter-spacing:-1.1px}
+.col-set-value strong small{font-size:19px;color:#96b18e}
+.col-set-value>span{font:750 9px/1.4 'Space Grotesk',sans-serif;color:#a6bfa4;text-align:right}
+.col-set-progress{height:11px}
+.col-set-milestones{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.col-set-milestones span{padding:8px 3px;text-align:center;border-radius:8px;background:#142019;border:1px solid #3b5140;font:800 10px 'Space Grotesk',sans-serif;color:#8ba78d}
+.col-set-milestones .is-complete{color:#d3ffaa;background:#2c4825;border-color:#79aa55}
+.col-set-rarities{display:grid;gap:11px;padding:14px 0;border-top:1px solid #344a38;border-bottom:1px solid #344a38}
+.col-set-rarity{display:grid;grid-template-columns:79px minmax(0,1fr) 45px;align-items:center;gap:8px;color:var(--set-color)}
+.col-set-rarity>span{font:800 10px 'Space Grotesk',sans-serif;text-transform:uppercase}
+.col-set-rarity b{font:800 10px 'Space Grotesk',sans-serif;text-align:right;white-space:nowrap}
+.col-set-rarity.col-common{--set-color:#bfc8c1}.col-set-rarity.col-rare{--set-color:#baff67}.col-set-rarity.col-epic{--set-color:#be9bff}.col-set-rarity.col-legendary{--set-color:#ffcf74}.col-set-rarity.col-mythic{--set-color:#ff697b}
+.col-set-footer strong{color:#dcf7cd;font:900 15px 'Space Grotesk',sans-serif}
+.col-set-note{color:#9eb39e;font:600 10px/1.55 'Manrope',sans-serif}
+.col-set-locked{display:grid;place-items:center;background:repeating-linear-gradient(125deg,#223228 0 9px,#152319 9px 18px);font:900 36px 'Space Grotesk',sans-serif;color:#6f8869}
+@media(max-width:355px){.col-set-panel{padding:13px 11px}.col-set-rarity{grid-template-columns:72px minmax(0,1fr) 40px}.col-set-artist .col-artist-art{flex-basis:76px}}

@@ -52,6 +52,6 @@ test('Migration preserves authenticated server ownership and never backfills old
  assert.match(sql,/on conflict\(event_key\) do nothing/);
  assert.doesNotMatch(sql,/delete from public.flip_cosmetic_ownership/i);
  assert.match(read('api/flip.js'),/\['background','avatar_frame','showcase_skin','profile_effect','title'\]/);
- const html=read('index.html');assert.match(html,/cosmetics-v0915.css\?v=0.9.15/);
- assert.match(html,/admin-reward-reveal.js\?v=0.9.15/);
+ const html=read('index.html');assert.match(html,/cosmetics-v0915.css\?v=0.9.16/);
+ assert.match(html,/admin-reward-reveal.js\?v=0.9.16/);
 });

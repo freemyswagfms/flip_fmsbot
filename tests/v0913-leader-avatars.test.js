@@ -158,6 +158,6 @@ test('No image URL is ever built from the Telegram user ID, and photo stays insi
  assert.match(client,/inner\.appendChild\(img\)/);
  assert.match(css,/\.flip-leader-photo\{[\s\S]*?object-fit:cover/);
  const index=read('index.html');
- assert.ok(index.includes('src/scripts/leaderboard.js?v=0.9.15'));
+ assert.ok(index.includes('src/scripts/leaderboard.js?v=0.9.16'));
  assert.ok(index.includes('src/styles/leaderboard-v0912.css?v=0.9.13.4'));
 });

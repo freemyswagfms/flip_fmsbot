@@ -25,5 +25,5 @@ test('Card style names agree with FLIP Studio, without altering rarity or artwor
    assert.equal(card.style,expected[rarity]);
    assert.equal(card.art,'./src/assets/carti/die-lit/'+rarity+'.webp');
  }
- assert.ok(read('index.html').includes('src/scripts/catalog.js?v=0.9.13.9'));
+ assert.ok(read('index.html').includes('src/scripts/catalog.js?v=0.9.16'));
 });

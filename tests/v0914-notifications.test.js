@@ -94,17 +94,17 @@ test('Trade polling remains 15 seconds; healthy technical timestamps no longer a
  assert.match(script,/return '';/);
  assert.match(script,/data-trade-refresh/);
 });
-test('Release 0.9.15 uses fresh inbox and keeps all game operations server-authoritative',()=>{
+test('Release 0.9.16 uses fresh inbox and keeps all game operations server-authoritative',()=>{
  const html=read('index.html');
- assert.equal(JSON.parse(read('package.json')).version,'0.9.15');
- assert.ok(html.includes('src/scripts/activity.js?v=0.9.15'));
- assert.ok(html.includes('src/scripts/trades.js?v=0.9.15'));
- assert.ok(html.includes('src/scripts/app.js?v=0.9.15'));
- assert.ok(html.includes('src/styles/notifications-v0914.css?v=0.9.15'));
+ assert.equal(JSON.parse(read('package.json')).version,'0.9.16');
+ assert.ok(html.includes('src/scripts/activity.js?v=0.9.16'));
+ assert.ok(html.includes('src/scripts/trades.js?v=0.9.16'));
+ assert.ok(html.includes('src/scripts/app.js?v=0.9.16'));
+ assert.ok(html.includes('src/styles/notifications-v0914.css?v=0.9.16'));
  assert.ok(html.indexOf('src/styles/notifications-v0914.css')>
   html.indexOf('src/styles/activity.css'));
  assert.ok(html.includes('id="closeNotifications"'));
  assert.ok(html.includes('id="flip-notifications-body"'));
- assert.ok(read('api/flip.js').includes("version:'0.9.15'"));
+ assert.ok(read('api/flip.js').includes("version:'0.9.16'"));
  assert.match(read('src/scripts/app.js'),/bridge\.markEventsRead\(eventId\)/);
 });

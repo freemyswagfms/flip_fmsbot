@@ -50,7 +50,7 @@ const previousDiscoveries=new Set(state.discovered);
 for(const oldCard of state.received){if(oldCard?.id && !previousDiscoveries.has(oldCard.id)){state.discovered.push(oldCard.id);previousDiscoveries.add(oldCard.id)}}
 
 let current='home';
-let collectionArtistId=null, collectionReleaseId=null;
+let collectionArtistId=null, collectionReleaseId=null, collectionReleaseArtistId=null;
 let showcaseEditingSlot=1,publicProfileData=null,publicProfileLoading=false,publicProfileError='';
 let shopTab='packs',shopLoading=false,shopBusy=false,shopError='';
 let cosmeticPreview=null,profilePurchasePending=null;
@@ -151,7 +151,7 @@ function taskRow(i,compact=false){
 }
 function collection(){return window.FLIPCollection.home(state)}
 function collectionArtist(){return window.FLIPCollection.artist(state,collectionArtistId)}
-function collectionRelease(){return window.FLIPCollection.release(state,collectionArtistId,collectionReleaseId)}
+function collectionRelease(){return window.FLIPCollection.release(state,collectionReleaseArtistId||collectionArtistId,collectionReleaseId)}
 function collectionHistory(){return window.FLIPCollection.history(state)}
 function catalogView(){
   const artistList=catalog.artists.filter(a=>a.active!==false);
@@ -160,7 +160,7 @@ function catalogView(){
   return '<div class="panel"><button class="link" data-action="collection">← К КОЛЛЕКЦИИ</button>'+
    '<h2>КАТАЛОГ<span style="color:var(--lime)">.</span></h2>'+
    '<div class="chips catalog-stats" aria-label="Состав каталога">'+
-   '<span class="catalog-stat">'+artistList.length+' АРТИСТОВ</span>'+
+   '<span class="catalog-stat">'+catalog.artistGroups().filter(g=>g.artists.some(a=>a.active!==false)).length+' АРТИСТОВ</span>'+
    '<span class="catalog-stat">'+releases.length+' РЕЛИЗОВ</span></div>'+
    releases.map(({artist,release})=>'<section class="catalog-release">'+
      '<div class="collection-heading"><h3>'+escapeHtml(artist.name+' — '+release.title)+
@@ -505,7 +505,7 @@ document.addEventListener('input',e=>{
 });
 const scrollMemo=new Map();
 const scrollKey=view=>view==='collectionArtist'?view+':'+(collectionArtistId||''):
- view==='collectionRelease'?view+':'+(collectionArtistId||'')+':'+(collectionReleaseId||''):view;
+ view==='collectionRelease'?view+':'+(collectionReleaseArtistId||collectionArtistId||'')+':'+(collectionReleaseId||''):view;
 const render=(view=current,{returnTo=false,resetScroll=false}={})=>{
  const screen=$('#screen'),scroll=$('#scroll');
  const tracker=window.FLIPScrollContext;
@@ -1083,9 +1083,9 @@ document.addEventListener('click',e=>{
     updateCollectionGallery();return;
   }
   const collectionArtistTarget=e.target.closest('[data-collection-artist]');
-  if(collectionArtistTarget){collectionArtistId=collectionArtistTarget.dataset.collectionArtist;collectionReleaseId=null;render('collectionArtist');return}
+  if(collectionArtistTarget){collectionArtistId=collectionArtistTarget.dataset.collectionArtist;collectionReleaseId=null;collectionReleaseArtistId=null;render('collectionArtist');return}
   const releaseTarget=e.target.closest('[data-collection-release]');
-  if(releaseTarget){collectionReleaseId=releaseTarget.dataset.collectionRelease;render('collectionRelease');return}
+  if(releaseTarget){collectionReleaseArtistId=releaseTarget.dataset.collectionReleaseArtist||collectionArtistId;collectionReleaseId=releaseTarget.dataset.collectionRelease;render('collectionRelease');return}
   const historyTarget=e.target.closest('[data-collection-history]');
   if(historyTarget){render('collectionHistory');return}
   const backTarget=e.target.closest('[data-collection-back]');

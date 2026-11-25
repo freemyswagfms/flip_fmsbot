@@ -257,7 +257,7 @@ test('Delivery styles are animated, reduced-motion friendly and iPhone-emoji ind
  assert.match(js,/data-delivery-all/);
  assert.match(js,/window\.FLIPIcons\?\.render\(root\)/);
  assert.match(js,/document\.visibilityState==='hidden'/);
- assert.ok(html.includes('src/scripts/delivery-reveal.js?v=0.9.15'));
+ assert.ok(html.includes('src/scripts/delivery-reveal.js?v=0.9.16'));
  assert.ok(html.includes('src/styles/delivery-reveal.css?v=0.9.8'));
  assert.ok(html.includes('src/scripts/app.js?v='+JSON.parse(read('package.json')).version));
  assert.match(html,/src\/scripts\/server\.js\?v=0\.9\.8\.8/);
