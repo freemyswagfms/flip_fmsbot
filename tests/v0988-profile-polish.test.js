@@ -162,6 +162,6 @@ test('Release stamps preserve the unaffected store but refresh changed assets',(
  assert.ok(index.includes('src/scripts/app.js?v=0.9.15'));
  assert.ok(index.includes('src/scripts/showcase.js?v=0.9.13.6'));
  assert.ok(index.includes('src/styles/profile-cosmetics.css?v=0.9.15'));
- assert.ok(index.includes('src/scripts/store.js?v=0.9.8.7'));
+ assert.ok(index.includes('src/scripts/store.js?v=0.9.15.1'));
  assert.ok(read('api/flip.js').includes("version:'0.9.15'"));
 });
