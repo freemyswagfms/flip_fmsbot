@@ -34,7 +34,7 @@ async function leaderboardAvatar(publicId,viewer,db,rpcRequest) {
 
 const MAX_AGE_SECONDS = 24 * 60 * 60;
 const MAX_INIT_DATA_LENGTH = 8192;
-const MAX_BODY_LENGTH = 1024;
+const MAX_BODY_LENGTH = 1400;
 const json = (value, status=200) => new Response(JSON.stringify(value), {
   status, headers: {'content-type':'application/json; charset=utf-8', 'cache-control':'no-store',
     'x-content-type-options':'nosniff', 'referrer-policy':'no-referrer'}
@@ -101,7 +101,7 @@ async function rpc(name,payload,db){
   const body=await response.text();
   if (!response.ok) {
     // Return known error codes only. Never forward database internals to the client.
-    const code=['DROP_COOLDOWN','INSUFFICIENT_FUNDS','DAILY_PACK_LIMIT','ACCOUNT_NOT_FOUND','DUPLICATE_REQUEST_ACTION','TASK_INCOMPLETE','TASK_CHANGED','TASK_ALREADY_CLAIMED','TASK_NOT_VERIFIED','BAD_TASK','TASK_REROLL_USED','TASK_REROLL_FORBIDDEN','TASK_REROLL_UNAVAILABLE','STREAK_NOT_READY','BAD_ACHIEVEMENT','ACHIEVEMENT_ALREADY_CLAIMED','ACHIEVEMENT_STAGE_ORDER','ACHIEVEMENT_NOT_READY','SHOWCASE_BAD_SLOT','SHOWCASE_BAD_CARD','SHOWCASE_NOT_OWNED','SHOWCASE_SLOT_LOCKED','PROFILE_BAD_REQUEST','PROFILE_SLOT_UNAVAILABLE','PROFILE_ITEM_UNAVAILABLE','PROFILE_ALREADY_OWNED','PROFILE_NOT_OWNED','PROFILE_BAD_ARTIST','PROFILE_BAD_BADGE','PROFILE_BAD_FRAME_COLOR','PLAYER_NOT_FOUND','UNKNOWN_PACK','THEME_UNAVAILABLE','PACK_GENERATION_FAILED','BAD_DELIVERY_REQUEST','DELIVERY_NOT_FOUND'].find(s=>body.includes(s));
+    const code=['DROP_COOLDOWN','INSUFFICIENT_FUNDS','DAILY_PACK_LIMIT','ACCOUNT_NOT_FOUND','DUPLICATE_REQUEST_ACTION','TASK_INCOMPLETE','TASK_CHANGED','TASK_ALREADY_CLAIMED','TASK_NOT_VERIFIED','BAD_TASK','TASK_REROLL_USED','TASK_REROLL_FORBIDDEN','TASK_REROLL_UNAVAILABLE','STREAK_NOT_READY','BAD_ACHIEVEMENT','ACHIEVEMENT_ALREADY_CLAIMED','ACHIEVEMENT_STAGE_ORDER','ACHIEVEMENT_NOT_READY','SHOWCASE_BAD_SLOT','SHOWCASE_BAD_CARD','SHOWCASE_NOT_OWNED','SHOWCASE_SLOT_LOCKED','PROFILE_BAD_REQUEST','PROFILE_SLOT_UNAVAILABLE','PROFILE_ITEM_UNAVAILABLE','PROFILE_ALREADY_OWNED','PROFILE_NOT_OWNED','PROFILE_BAD_ARTIST','PROFILE_BAD_BADGE','PROFILE_BAD_FRAME_COLOR','PLAYER_NOT_FOUND','UNKNOWN_PACK','THEME_UNAVAILABLE','PACK_GENERATION_FAILED','BAD_DELIVERY_REQUEST','DELIVERY_NOT_FOUND','CRAFT_BAD_INPUT','CRAFT_NOT_ENOUGH','CRAFT_NO_RESULT'].find(s=>body.includes(s));
     const error=new Error(code||'DATABASE_REQUEST_FAILED');error.status=code?409:502;throw error;
   }
   try{return JSON.parse(body);}catch{throw new Error('DATABASE_RESPONSE_FAILED');}
@@ -114,7 +114,7 @@ export async function handleRequest(request,env=undefined){
   if (!['GET','POST'].includes(request.method)) return json({error:'METHOD_NOT_ALLOWED'},405);
   const configured=!!(process.env.TELEGRAM_BOT_TOKEN&&process.env.SUPABASE_URL&&process.env.SUPABASE_SECRET_KEY);
   if(request.method==='GET' && u.searchParams.get('health')==='1')
-    return json({service:'FLIP',version:'0.9.17',configured});
+    return json({service:'FLIP',version:'0.9.18',configured});
   if(!configured)return json({error:'SERVER_NOT_CONFIGURED'},503);
   try{
     const raw=request.headers.get('x-telegram-init-data');
@@ -136,6 +136,9 @@ export async function handleRequest(request,env=undefined){
     if(request.method==='GET' && u.searchParams.get('hub')==='1'){
       // Owner-only notification/activity feed (never accept an account ID).
       return json(await rpc('flip_event_snapshot',{p_telegram_id:user.telegram_id},db));
+    }
+    if(request.method==='GET' && u.searchParams.get('craft')==='1'){
+      return json(await rpc('flip_craft_history',{p_telegram_id:user.telegram_id},db));
     }
     if(request.method==='GET' && u.searchParams.get('store')==='1'){
       // Server-derived pack prices and private purchase history. Identity
@@ -209,7 +212,7 @@ export async function handleRequest(request,env=undefined){
     const rawBody=await request.text();
     if(rawBody.length>MAX_BODY_LENGTH) return json({error:'BAD_REQUEST'},400);
     let body; try{body=JSON.parse(rawBody)}catch{return json({error:'BAD_REQUEST'},400)}
-    if(!body || !['drop','pack','theme_pack','claim_task','reroll_task','claim_streak','claim_achievement','set_showcase','profile_buy','profile_equip','profile_favorite','profile_pin_badge','profile_frame_color','mark_events_read','ack_card_deliveries'].includes(body.action) ||
+    if(!body || !['drop','pack','theme_pack','craft','claim_task','reroll_task','claim_streak','claim_achievement','set_showcase','profile_buy','profile_equip','profile_favorite','profile_pin_badge','profile_frame_color','mark_events_read','ack_card_deliveries'].includes(body.action) ||
       typeof body.requestId!=='string' ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.requestId))
       return json({error:'BAD_REQUEST'},400);
@@ -239,6 +242,14 @@ export async function handleRequest(request,env=undefined){
       return json(await rpc('flip_event_mark_read',{
         p_telegram_id:user.telegram_id,p_event_id:all?null:itemId
       },db));
+    }
+    if(body.action==='craft'){
+      const m=body.materials;
+      if(!['random','target'].includes(body.mode)||!Array.isArray(m)||m.length!==(body.mode==='random'?5:6)||
+        m.some(id=>typeof id!=='string'||id.length>160||!/^[-a-z0-9]+\/[-a-z0-9]+\/[-a-z0-9]+$/i.test(id))||
+        Object.keys(body).some(k=>!['action','requestId','mode','materials'].includes(k)))
+        return json({error:'BAD_REQUEST'},400);
+      return json(await rpc('flip_craft',{p_telegram_id:user.telegram_id,p_request_id:body.requestId,p_mode:body.mode,p_materials:m},db));
     }
     if(body.action==='theme_pack'){
       const allowed=['action','theme','requestId'];
@@ -360,7 +371,7 @@ export async function handleRequest(request,env=undefined){
       'BAD_ACHIEVEMENT','ACHIEVEMENT_ALREADY_CLAIMED','ACHIEVEMENT_STAGE_ORDER',
       'ACHIEVEMENT_NOT_READY','SHOWCASE_BAD_SLOT','SHOWCASE_BAD_CARD',
       'SHOWCASE_NOT_OWNED','SHOWCASE_SLOT_LOCKED','PROFILE_BAD_REQUEST','PROFILE_SLOT_UNAVAILABLE','PROFILE_ITEM_UNAVAILABLE','PROFILE_ALREADY_OWNED','PROFILE_NOT_OWNED','PROFILE_BAD_ARTIST','PROFILE_BAD_BADGE','PLAYER_NOT_FOUND','UNKNOWN_PACK',
-      'THEME_UNAVAILABLE','PACK_GENERATION_FAILED'].includes(code);
+      'THEME_UNAVAILABLE','PACK_GENERATION_FAILED','CRAFT_BAD_INPUT','CRAFT_NOT_ENOUGH','CRAFT_NO_RESULT'].includes(code);
     const unavailable=['TELEGRAM_CHECK_FAILED','BOT_NOT_CONFIGURED'].includes(code);
     return json({error:auth||known||unavailable?code:'SERVER_ERROR'},
       auth?401:known?409:unavailable?503:500);
