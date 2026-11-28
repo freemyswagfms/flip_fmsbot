@@ -1,4 +1,4 @@
-/* FLIP v0.9.11 — compact, safe-area-aware three-card pack result.
+/* FLIP v0.9.17 — cinematic three-card pack reveal and inspection.
  * Purely visual. Cards have already been awarded transactionally by the server.
  */
 (()=>{
@@ -43,7 +43,7 @@
         '<p class="flip-pack-subtitle">РАСКРЫВАЕМ НАБОР</p>'+
       '</header>'+
       '<div class="flip-pack-cards" aria-label="Три карточки из пака">'+cards.map((c,i)=>{
-        const rarity=String(c.color||'common').toLowerCase();
+        const rarity=String(c.color||c.rarity||'common').toLowerCase();
         const art=c.art?'<img src="'+esc(c.art)+'" alt="'+esc(c.title)+
           '" decoding="async" draggable="false">':
           '<span class="flip-pack-unknown">FLIP</span>';
@@ -65,7 +65,7 @@
           '<span class="flip-pack-found-count">00 / 03</span>'+
         '</div>'+
         '<div class="flip-pack-found-titles">'+cards.map((c,i)=>{
-          const rarity=String(c.color||'common').toLowerCase();
+          const rarity=String(c.color||c.rarity||'common').toLowerCase();
           return '<article class="flip-pack-found-item" data-pack-found="'+i+'">'+
             '<small class="flip-pack-found-index">0'+(i+1)+'</small>'+
             '<strong>'+esc(c.title||'Карточка')+'</strong>'+
@@ -107,7 +107,7 @@
   const counter=modal.querySelector('.flip-pack-found-count');
   if(counter)counter.textContent=String(count).padStart(2,'0')+' / 03';
   const scene=modal.querySelector('.flip-pack-scene');
-  if(scene)scene.dataset.lastRarity=String(cards[i].color||'common').toLowerCase();
+  if(scene)scene.dataset.lastRarity=String(cards[i].color||cards[i].rarity||'common').toLowerCase();
  }
  function finished(){
   if(!active||!modal||ready)return;
