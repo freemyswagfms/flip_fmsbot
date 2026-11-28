@@ -38,6 +38,7 @@
   }
   function normalizeCards(card,options){
     const list=Array.isArray(options.cards)?options.cards:[];
+    if(options.mode==='pack'&&list.length)return list.filter(item=>item&&typeof item==='object').slice(0,3);
     const output=[],seen=new Set();
     for(const item of list){
       if(!item||typeof item!=='object')continue;
@@ -83,7 +84,7 @@
     const count=Number(card.count||0);
     const tests=Number(card.testCount||0);
     const label=mode==='catalog'?'ПРЕДПРОСМОТР':
-      mode==='history'?'ИСТОРИЯ НАХОДОК':'ТВОЯ КОЛЛЕКЦИЯ';
+      mode==='history'?'ИСТОРИЯ НАХОДОК':mode==='pack'?'ИЗ НАБОРА':'ТВОЯ КОЛЛЕКЦИЯ';
     const hasPrevious=activeIndex>0,hasNext=activeIndex<playlist.length-1;
     dialog.dataset.rarity=rarity;
     dialog.style.setProperty('--flip-viewer-accent',look.color);
@@ -108,8 +109,8 @@
       '<h2>'+esc(title)+'</h2><p class="flip-viewer-artist">'+esc(artist)+
       (style?' · '+esc(style):'')+'</p>'+
       '<div class="flip-viewer-facts"><div><small>РЕДКОСТЬ</small><strong>'+
-      esc(look.label)+'</strong></div><div><small>'+esc(mode==='catalog'?'СТАТУС':'В КОЛЛЕКЦИИ')+
-      '</small><strong>'+esc(mode==='catalog'?'ПРЕВЬЮ':count>0?'×'+count:'НЕТ КОПИЙ')+
+      esc(look.label)+'</strong></div><div><small>'+esc(mode==='catalog'||mode==='pack'?'СТАТУС':'В КОЛЛЕКЦИИ')+
+      '</small><strong>'+esc(mode==='catalog'?'ПРЕВЬЮ':mode==='pack'?'ПОЛУЧЕНО':count>0?'×'+count:'НЕТ КОПИЙ')+
       '</strong></div></div>'+
       
       (playlist.length>1?'<div class="flip-viewer-pagination" aria-live="polite">'+
@@ -121,6 +122,7 @@
       // Small kinetic entrance. Avoid replaying the entire backdrop animation.
       dialog.classList.add(direction>0?'flip-viewer-slide-next':'flip-viewer-slide-prev');
     }
+    if(mode==='pack')dialog.querySelector('.flip-viewer-header')?.insertAdjacentHTML('afterbegin','<span class="flip-viewer-pack-label">НАБОР / ПРОСМОТР</span>');
     bindTilt(dialog.querySelector('[data-flip-tilt]'));
   }
   function reset(){
@@ -274,7 +276,7 @@
     phone.querySelectorAll('.flip-viewer').forEach(el=>el.remove());
     mode=options.mode||'owned';
     playlist=normalizeCards(card,options);
-    activeIndex=Math.max(0,playlist.findIndex(item=>key(item)===key(card)));
+    activeIndex=mode==='pack'&&Number.isInteger(options.index)?clamp(options.index,0,playlist.length-1):Math.max(0,playlist.findIndex(item=>key(item)===key(card)));
     // Preserve explicit details supplied by older callers without mutating the
     // inventory objects used by collection/leaderboard calculations.
     if(options.count!==undefined||options.testCount!==undefined){
@@ -286,6 +288,7 @@
     lastFocused=document.activeElement;
     const node=document.createElement('div');
     node.className='flip-viewer';
+    node.dataset.mode=mode;
     node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');
     node.setAttribute('tabindex','-1');
     phone.appendChild(node);
