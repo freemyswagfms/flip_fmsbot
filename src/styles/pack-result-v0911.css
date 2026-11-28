@@ -240,3 +240,67 @@
 @media(prefers-reduced-motion:reduce){
   .flip-pack-scene.is-finished .flip-pack-found-item{animation:none!important}
 }
+
+
+/* v0.9.17 — cinematic stagger, rarity-specific light and inspect controls. */
+.flip-pack-scene{--pack-accent:#baff67;--pack-light:var(--pack-accent);isolation:isolate;overflow:hidden}
+.flip-pack-scene[data-pack-type="archive"]{--pack-accent:#8beaff}
+.flip-pack-scene[data-pack-type="new-era"]{--pack-accent:#c2a5ff}
+.flip-pack-scene[data-last-rarity="rare"]{--pack-light:#baff67}
+.flip-pack-scene[data-last-rarity="epic"]{--pack-light:#b798ff}
+.flip-pack-scene[data-last-rarity="legendary"]{--pack-light:#ffd06d}
+.flip-pack-scene[data-last-rarity="mythic"]{--pack-light:#ff626c}
+.flip-pack-scene[data-last-rarity="hidden"]{--pack-light:#c8d8ff}
+.flip-pack-scene .flip-pack-energy{position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:radial-gradient(ellipse 75% 42% at 50% 32%,color-mix(in srgb,var(--pack-light) 19%,transparent),transparent 90%);
+ transition:background .5s ease;animation:flipPackEnergy 2.8s ease-out both}
+.flip-pack-scene:before{opacity:.16;animation:flipPackOrbit 3s cubic-bezier(.15,.7,.25,1) both}
+.flip-pack-heading h2 span,.flip-pack-kicker,.flip-pack-found-count{color:var(--pack-accent)}
+.flip-pack-kicker:before{background:var(--pack-accent);box-shadow:0 0 12px var(--pack-accent)}
+.flip-pack-stage .flip-pack-cards{margin:clamp(16px,4vh,36px) 0 9px;perspective:1000px}
+.flip-pack-stage .flip-pack-slot{appearance:none;-webkit-appearance:none;display:block;padding:0;border:0;background:none;
+ color:inherit;opacity:1;--slot-accent:#b4bdb8;--fan-x:0%;--fan-angle:0deg;--fan-delay:70ms;
+ animation:flipPackFan .72s cubic-bezier(.18,.8,.24,1) var(--fan-delay) both;
+ transition:transform .23s ease,filter .23s ease;touch-action:manipulation}
+.flip-pack-stage .flip-pack-slot:first-child{--fan-x:103%;--fan-angle:13deg;--fan-delay:0ms}
+.flip-pack-stage .flip-pack-slot:last-child{--fan-x:-103%;--fan-angle:-13deg;--fan-delay:140ms}
+.flip-pack-slot.rare{--slot-accent:#baff67}
+.flip-pack-slot.epic{--slot-accent:#b798ff}
+.flip-pack-slot.legendary{--slot-accent:#ffd06d}
+.flip-pack-slot.mythic{--slot-accent:#ff626c}
+.flip-pack-slot.hidden{--slot-accent:#c8d8ff}
+.flip-pack-stage .flip-pack-back{border-color:var(--pack-accent);background:radial-gradient(ellipse at 68% 15%,color-mix(in srgb,var(--pack-accent) 24%,transparent),transparent 60%),linear-gradient(145deg,#17211f,#080d0c)}
+.flip-pack-back-mark b,.flip-pack-back small{color:var(--pack-accent)}
+.flip-pack-stage .flip-pack-flip{transition:transform .76s cubic-bezier(.18,.78,.22,1)}
+.flip-pack-slot.is-revealed .flip-pack-flip{animation:flipPackLift .76s cubic-bezier(.2,.8,.24,1) both}
+.flip-pack-slot.is-revealed .flip-pack-back{animation:flipPackBackHide .76s step-end forwards}
+.flip-pack-slot.is-revealed .flip-pack-front{box-shadow:inset 0 0 0 1px #ffffff20,0 0 22px color-mix(in srgb,var(--slot-accent) 42%,transparent)}
+.flip-pack-slot.is-revealed:not(.hidden) .flip-pack-front{border-color:var(--slot-accent)}
+.flip-pack-slot.is-revealed:after{content:'';position:absolute;inset:-9%;pointer-events:none;border:1px solid var(--slot-accent);border-radius:18px;animation:flipPackRing .8s ease-out both}
+.flip-pack-slot.legendary.is-revealed:after,.flip-pack-slot.mythic.is-revealed:after,.flip-pack-slot.hidden.is-revealed:after{box-shadow:0 0 24px var(--slot-accent);border-width:2px}
+.flip-pack-inspect-icon{position:absolute;z-index:5;right:5px;top:5px;display:grid;place-items:center;width:24px;height:24px;border-radius:8px;
+ border:1px solid #ffffff36;background:#080d0cce;color:#f4fff0;opacity:0;transition:opacity .2s ease;pointer-events:none}
+.flip-pack-inspect-icon svg{width:17px;height:17px}
+.flip-pack-scene.is-finished .flip-pack-inspect-icon{opacity:1}
+.flip-pack-scene.is-finished .flip-pack-slot:not(:disabled):active{transform:scale(.94)}
+@media(hover:hover){.flip-pack-scene.is-finished .flip-pack-slot:not(:disabled):hover{transform:translateY(-5px);filter:drop-shadow(0 10px 15px color-mix(in srgb,var(--slot-accent) 34%,transparent))}}
+.flip-pack-inspect-hint{margin:0!important;text-align:center;color:#c5d5c7!important;font:700 11px/1.45 'Manrope',sans-serif!important;opacity:0;transition:opacity .3s ease}
+.flip-pack-scene.is-finished .flip-pack-inspect-hint{opacity:1}
+.flip-pack-scene:not(.is-finished) .flip-pack-found-item.is-revealed>strong,
+.flip-pack-scene:not(.is-finished) .flip-pack-found-item.is-revealed>.flip-pack-found-artist,
+.flip-pack-scene:not(.is-finished) .flip-pack-found-item.is-revealed>.flip-pack-found-rarity{opacity:1}
+.flip-pack-scene:not(.is-finished) .flip-pack-found-item.is-revealed:after{display:none}
+.flip-pack-scene .flip-pack-found-item.is-revealed{animation:flipPackItemShow .35s ease-out both}
+.flip-pack-scene.is-finished .flip-pack-found-item{animation:none}
+.flip-pack-scene.is-instant .flip-pack-slot,.flip-pack-scene.is-instant .flip-pack-flip,.flip-pack-scene.is-instant .flip-pack-back,
+.flip-pack-scene.is-instant .flip-pack-energy,.flip-pack-scene.is-instant:before,.flip-pack-scene.is-instant .flip-pack-slot:after,
+.flip-pack-scene.is-instant .flip-pack-found-item{animation:none!important;transition:none!important}
+.flip-pack-scene.is-instant .flip-pack-back{visibility:hidden}
+@keyframes flipPackFan{0%{opacity:0;transform:translate3d(var(--fan-x),22px,0) rotate(var(--fan-angle)) scale(.72)}25%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1)}}
+@keyframes flipPackLift{0%{translate:0 0;scale:1}46%{translate:0 -9px;scale:1.04}100%{translate:0 0;scale:1}}
+@keyframes flipPackBackHide{0%{visibility:visible}100%{visibility:hidden}}
+@keyframes flipPackRing{0%,32%{opacity:0;transform:scale(.82)}55%{opacity:.65}100%{opacity:0;transform:scale(1.18)}}
+@keyframes flipPackEnergy{0%{opacity:0;transform:scale(.85)}35%{opacity:.9;transform:scale(1.02)}100%{opacity:.75;transform:scale(1)}}
+@keyframes flipPackOrbit{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:.16}}
+@media(prefers-reduced-motion:reduce){.flip-pack-scene .flip-pack-slot,.flip-pack-scene .flip-pack-flip,.flip-pack-scene .flip-pack-slot:after,
+ .flip-pack-scene .flip-pack-energy,.flip-pack-scene:before{animation:none!important;transition:none!important}.flip-pack-slot.is-revealed .flip-pack-back{visibility:hidden}}
