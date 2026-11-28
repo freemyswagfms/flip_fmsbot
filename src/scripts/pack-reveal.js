@@ -19,7 +19,7 @@
   if(modal)modal.classList.remove('flip-pack-presentation');
   if(overlay)overlay.removeAttribute('aria-label');
  }
- function open(received,{type='standard',price=200}={}){
+ function open(received,{type='standard',price=350}={}){
   if(!Array.isArray(received)||received.length!==3||!received.every(Boolean))
     return false;
   overlay=document.getElementById('overlay');
@@ -32,7 +32,7 @@
   modal.classList.add('flip-pack-presentation');
   overlay.classList.add('show','flip-pack-modal-active');
   overlay.setAttribute('aria-label','Открытие '+title+' пака');
-  const packPrice=Number.isFinite(Number(price))&&Number(price)>=0?Number(price):200;
+  const packPrice=Number.isFinite(Number(price))&&Number(price)>=0?Number(price):350;
   const rewardText='−'+esc(packPrice)+' F';
   modal.innerHTML='<div class="flip-pack-scene" data-pack-type="'+esc(names[type]?type:'standard')+'">'+
     '<div class="flip-pack-energy" aria-hidden="true"></div>'+

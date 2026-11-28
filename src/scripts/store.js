@@ -40,11 +40,11 @@
  function packsFallback(){
   return [
    {id:'standard',name:'STANDARD PACK',description:'Любые доступные релизы',
-    price:200,available:true,collection_size:null,previews:[]},
+    price:350,available:true,collection_size:null,previews:[]},
    {id:'archive',name:'ARCHIVE PACK',description:'Релизы до 2020 года',
-    price:250,available:false,collection_size:0,previews:[]},
+    price:450,available:false,collection_size:0,previews:[]},
    {id:'new-era',name:'NEW ERA PACK',description:'Релизы с 2020 года',
-    price:250,available:false,collection_size:0,previews:[]}
+    price:450,available:false,collection_size:0,previews:[]}
   ];
  }
  function paymentButton(pack,{online,demo=false,busy,balance,remaining,unlimited}){
@@ -60,7 +60,7 @@
     '<span>'+esc(copy)+'</span><span class="flip-shop-buy-arrow">↗</span></button>';
  }
  function hero(pack,context){
-  const price=Number(pack?.price)||200;
+  const price=Number(pack?.price)||350;
   return '<section class="flip-shop-hero">'+
    '<div class="flip-shop-hero-head"><span>THE ORIGINAL / PACK 001</span>'+
    '<span class="flip-shop-hero-pill">FLIP EXCLUSIVE</span></div>'+

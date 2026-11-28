@@ -739,7 +739,7 @@ async function doPack(packType='standard'){
      }).catch(()=>{});
      const pack=(result.card_ids||[]).map(cardById).filter(Boolean);
      const actualType=result.pack_type||packType;
-     const price=Number(result.price)||(actualType==='standard'?200:250);
+     const price=Number(result.price)||(actualType==='standard'?350:450);
      if(pack.length===3){
        if(!window.FLIPPackReveal?.open?.(pack,{type:actualType,price})){
          modal('<h3>ТВОЙ НАБОР</h3><div class="square-grid pack-open-grid">'+
@@ -763,7 +763,7 @@ function doPackDemo(){
   const day=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Moscow'});
   if(state.lastPackDay!==day){state.lastPackDay=day;state.packsToday=0}
   if(state.packsToday>=10){toast('Дневной лимит 10 стандартных паков исчерпан');return}
-  if(state.balance<200){toast('Не хватает F для покупки стандартного пака');return}
+  if(state.balance<350){toast('Не хватает F для покупки стандартного пака');return}
   const pack=[];let attempts=0;
   while(pack.length<3&&attempts++<1000){const card=randomCard('pack');if(!pack.some(c=>uniqueKey(c)===uniqueKey(card)))pack.push(card)}
   if(pack.length<3){toast('Не удалось собрать пак. Попробуй ещё раз.');return}
@@ -772,12 +772,12 @@ function doPackDemo(){
     do{replacement=randomCard('pack',true)}while(++tries<1000&&pack.some(c=>uniqueKey(c)===uniqueKey(replacement)));
     pack[Math.floor(Math.random()*3)]=replacement;
   }
-  state.balance-=200;state.packsToday++;
+  state.balance-=350;state.packsToday++;
   for(const card of pack)gain(card,'pack');
   state.xp+=30;
   while(state.xp>=100){state.xp-=100;state.level++;state.balance+=30}
   save();render('store');
-  if(!window.FLIPPackReveal?.open?.(pack,{type:'standard',price:200}))
+  if(!window.FLIPPackReveal?.open?.(pack,{type:'standard',price:350}))
     modal(`<h3>ТВОЙ ПАК</h3><div class="square-grid pack-open-grid">${pack.map(sq).join('')}</div><p>Демо-коллекция обновлена локально.</p><button class="bigbtn" id="closeReveal">ПРОДОЛЖИТЬ ↗</button>`);
 }
 // FLIP v0.8.9: construct navigation sets exclusively from visible/owned
