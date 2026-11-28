@@ -246,6 +246,7 @@
 .flip-pack-scene{--pack-accent:#baff67;--pack-light:var(--pack-accent);isolation:isolate;overflow:hidden}
 .flip-pack-scene[data-pack-type="archive"]{--pack-accent:#8beaff}
 .flip-pack-scene[data-pack-type="new-era"]{--pack-accent:#c2a5ff}
+.flip-pack-scene[data-last-rarity="common"]{--pack-light:#b4bdb8}
 .flip-pack-scene[data-last-rarity="rare"]{--pack-light:#baff67}
 .flip-pack-scene[data-last-rarity="epic"]{--pack-light:#b798ff}
 .flip-pack-scene[data-last-rarity="legendary"]{--pack-light:#ffd06d}
@@ -260,7 +261,7 @@
 .flip-pack-stage .flip-pack-cards{margin:clamp(16px,4vh,36px) 0 9px;perspective:1000px}
 .flip-pack-stage .flip-pack-slot{appearance:none;-webkit-appearance:none;display:block;padding:0;border:0;background:none;
  color:inherit;opacity:1;--slot-accent:#b4bdb8;--fan-x:0%;--fan-angle:0deg;--fan-delay:70ms;
- animation:flipPackFan .72s cubic-bezier(.18,.8,.24,1) var(--fan-delay) both;
+ animation:flipPackFan .72s cubic-bezier(.18,.8,.24,1) var(--fan-delay) backwards;
  transition:transform .23s ease,filter .23s ease;touch-action:manipulation}
 .flip-pack-stage .flip-pack-slot:first-child{--fan-x:103%;--fan-angle:13deg;--fan-delay:0ms}
 .flip-pack-stage .flip-pack-slot:last-child{--fan-x:-103%;--fan-angle:-13deg;--fan-delay:140ms}
@@ -276,7 +277,7 @@
 .flip-pack-slot.is-revealed .flip-pack-back{animation:flipPackBackHide .76s step-end forwards}
 .flip-pack-slot.is-revealed .flip-pack-front{box-shadow:inset 0 0 0 1px #ffffff20,0 0 22px color-mix(in srgb,var(--slot-accent) 42%,transparent)}
 .flip-pack-slot.is-revealed:not(.hidden) .flip-pack-front{border-color:var(--slot-accent)}
-.flip-pack-slot.is-revealed:after{content:'';position:absolute;inset:-9%;pointer-events:none;border:1px solid var(--slot-accent);border-radius:18px;animation:flipPackRing .8s ease-out both}
+.flip-pack-slot.is-revealed:after{content:'';position:absolute;inset:-9%;pointer-events:none;border:1px solid var(--slot-accent);border-radius:18px;opacity:0;animation:flipPackRing .8s ease-out both}
 .flip-pack-slot.legendary.is-revealed:after,.flip-pack-slot.mythic.is-revealed:after,.flip-pack-slot.hidden.is-revealed:after{box-shadow:0 0 24px var(--slot-accent);border-width:2px}
 .flip-pack-inspect-icon{position:absolute;z-index:5;right:5px;top:5px;display:grid;place-items:center;width:24px;height:24px;border-radius:8px;
  border:1px solid #ffffff36;background:#080d0cce;color:#f4fff0;opacity:0;transition:opacity .2s ease;pointer-events:none}
