@@ -149,7 +149,32 @@ function taskRow(i,compact=false){
    '</p></div><span class="reward">'+(done?'✓':task.reward)+
    '</span><span class="task-arrow">›</span></button></div>';
 }
-function collection(){return window.FLIPCollection.home(state)}
+function collection(){return '<button class="flip-craft-entry" data-action="craft"><span><small>FLIP / WORKSHOP</small><strong>КРАФТ.</strong><span>Преврати повторки в редкие карточки</span></span><i aria-hidden="true">↗</i></button>'+window.FLIPCollection.home(state)}
+function craft(){return window.FLIPCraft.render(state,{live:live(),pending:bridge.craftPending?.()})}
+async function openCraft(){
+ render('craft');
+ if(live())try{window.FLIPCraft.setHistory(await bridge.craftHistory());if(current==='craft')render('craft')}catch{}
+}
+async function doCraft(){
+ if(serverBusy||!live())return;
+ const pending=bridge.craftPending?.(),selection=window.FLIPCraft.selection();
+ if(!pending&&!selection)return;
+ if(!pending&&!window.confirm('Списать выбранные повторки и создать новую карточку?'))return;
+ serverBusy=true;window.FLIPCraft.setBusy(true);render('craft');
+ try{
+  const result=await bridge.craft(selection?.mode,selection?.materials);
+  const materials=(result.materials||[]).map(cardById).filter(Boolean);
+  window.FLIPCraft.reset();window.FLIPCraft.setHistory(result.history);
+  applyServerState(result.state);
+  const card=cardById(result.card_id);
+  if(card)window.FLIPCraft.reveal(card,materials,modal);
+  else toast('Карточка создана. Проверь коллекцию.');
+ }catch(error){
+  const messages={CRAFT_BAD_INPUT:'Некорректный рецепт',CRAFT_NOT_ENOUGH:'Повторок больше не хватает',CRAFT_NO_RESULT:'Нет доступного результата'};
+  toast(messages[error.message]||'Не удалось подтвердить крафт. Повтори запрос.');
+  if(!bridge.craftPending?.())try{applyServerState(await bridge.refreshInventory())}catch{}
+ }finally{serverBusy=false;window.FLIPCraft.setBusy(false);if(current==='craft')render('craft')}
+}
 function collectionArtist(){return window.FLIPCollection.artist(state,collectionArtistId)}
 function collectionRelease(){return window.FLIPCollection.release(state,collectionReleaseArtistId||collectionArtistId,collectionReleaseId)}
 function collectionHistory(){return window.FLIPCollection.history(state)}
@@ -515,10 +540,10 @@ const render=(view=current,{returnTo=false,resetScroll=false}={})=>{
  const snapshot=resetScroll?null:(same?prior:returnTo?scrollMemo.get(scrollKey(view)):null);
  current=view;
  screen.innerHTML=({home,collection,collectionArtist,collectionRelease,collectionHistory,
-  catalog:catalogView,trades,leaderboard,store,profile:adminProfile,admin:adminPage,
+  catalog:catalogView,craft,trades,leaderboard,store,profile:adminProfile,admin:adminPage,
   tasks,achievements,showcaseEdit,publicProfile,activity}[view]||home)();
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',
-  x.dataset.tab===(['catalog','collectionArtist','collectionRelease','collectionHistory'].includes(view)?
+  x.dataset.tab===(['catalog','collectionArtist','collectionRelease','collectionHistory','craft'].includes(view)?
     'collection':['achievements','showcaseEdit','publicProfile','activity','leaderboard'].includes(view)?
     'profile':view)));
  $('#balance').textContent=money(state.balance);
@@ -967,6 +992,9 @@ async function claimAchievement(button){
 }
 function handleTask(i){if(state.claimedTasks.includes(i))return;modal(`<span class="eyebrow">DAILY TASK</span><h3>${taskDefs[i].title}</h3><p>Демо-задание · без награды.</p><button class="bigbtn" id="closeReveal">ПОНЯТНО</button>`)}
 document.addEventListener('click',e=>{
+   const craftAction=e.target.closest('[data-craft-action]');
+   if(craftAction){if(craftAction.dataset.craftAction==='submit')doCraft();else if(window.FLIPCraft.handle(craftAction))render('craft');return;}
+   if(e.target.closest('[data-action="craft"]')){openCraft();return;}
    const readAll=e.target.closest('[data-event-read-all]');
    if(readAll){markNotification(null);return;}
    const jump=e.target.closest('[data-event-route]');
