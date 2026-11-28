@@ -98,6 +98,24 @@
       throw error;
     }
   }
+  const craftKey=()=>pendingKey('craft_payload');
+  let craftMemory=null;
+  bridge.craftPending=()=>{try{return JSON.parse(localStorage.getItem(craftKey()))||craftMemory}catch{return craftMemory}};
+  bridge.craft=async(mode,materials)=>{
+    if(bridge.mode!=='server')throw new Error('NOT_AUTHENTICATED');
+    const pendingCraft=bridge.craftPending()||{id:crypto.randomUUID(),mode,materials};
+    craftMemory=pendingCraft;
+    try{localStorage.setItem(craftKey(),JSON.stringify(pendingCraft))}catch{}
+    const clearCraft=()=>{craftMemory=null;try{localStorage.removeItem(craftKey())}catch{}};
+    try{
+      const data=await request('craft',pendingCraft.id,{mode:pendingCraft.mode,materials:pendingCraft.materials});
+      const result={...data,state:makeState(data.state)};clearCraft();return result;
+    }catch(error){
+      if(['CRAFT_BAD_INPUT','CRAFT_NOT_ENOUGH','CRAFT_NO_RESULT','DUPLICATE_REQUEST_ACTION','BAD_REQUEST'].includes(error.message))clearCraft();
+      throw error;
+    }
+  };
+  bridge.craftHistory=()=>request(null,null,{},'?craft=1');
   bridge.drop=id=>perform('drop',id);
   bridge.pack=id=>perform('pack',id);
   bridge.themePack=(theme,id)=>{
